@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+pydantic>=2
+scikit-learn
+joblib
+pandas
+requests
+
+# OpenTelemetry: API + SDK, and the OTLP exporter that sends to the Collector.
+# Keep these three on the same version.
+opentelemetry-api==1.27.0
+opentelemetry-sdk==1.27.0
+opentelemetry-exporter-otlp-proto-grpc==1.27.0

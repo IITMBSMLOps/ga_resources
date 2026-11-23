@@ -1,0 +1,17 @@
+{
+  "displayName": "IRIS median confidence below 0.7",
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "Median confidence < 0.7 for 5 minutes",
+      "conditionPrometheusQueryLanguage": {
+        "query": "TODO: a PromQL expression that is true when the median (p50) confidence is below 0.7",
+        "duration": "300s",
+        "evaluationInterval": "60s"
+      }
+    }
+  ],
+  "notificationChannels": [
+    "TODO: projects/PROJECT_ID/notificationChannels/CHANNEL_ID"
+  ]
+}

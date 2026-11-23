@@ -1,0 +1,54 @@
+# IRIS API + OpenTelemetry Collector SIDECAR (two containers in one Pod).
+# The app sends OTLP to localhost:4317; the Collector in the same Pod receives it.
+# Before applying:
+#   kubectl create configmap otel-collector-config --from-file=otel/otel-collector-config.yaml
+#   kubectl apply -f k8s/serviceaccount.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: iris-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: iris-api
+  template:
+    metadata:
+      labels:
+        app: iris-api
+    spec:
+      serviceAccountName: iris-api-ksa        # bound to a Google service account (Workload Identity)
+      containers:
+        - name: iris-api
+          image: REGION-docker.pkg.dev/PROJECT_ID/REPOSITORY/iris-api:latest   # TODO: your image
+          ports:
+            - containerPort: 8200
+          env:
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://localhost:4317
+            - name: GOOGLE_CLOUD_PROJECT
+              value: PROJECT_ID                 # TODO: your project (used for log-trace links)
+            - name: MODEL_VERSION
+              value: v1
+          readinessProbe:
+            httpGet: {path: /, port: 8200}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+
+        - name: otel-collector
+          image: otel/opentelemetry-collector-contrib:0.111.0
+          args: ["--config=/conf/otel-collector-config.yaml"]
+          volumeMounts:
+            - name: otel-collector-config
+              mountPath: /conf
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: 200m, memory: 256Mi}
+
+      volumes:
+        - name: otel-collector-config
+          configMap:
+            name: otel-collector-config

@@ -1,0 +1,40 @@
+{
+  "displayName": "IRIS Model Health",
+  "mosaicLayout": {
+    "columns": 48,
+    "tiles": [
+      {
+        "xPos": 0,
+        "yPos": 0,
+        "width": 24,
+        "height": 16,
+        "widget": {
+          "title": "Predictions per second, by class",
+          "xyChart": {
+            "dataSets": [
+              {
+                "timeSeriesQuery": {
+                  "prometheusQuery": "sum by (predicted_class) (rate(iris_predictions_total[5m]))"
+                },
+                "plotType": "LINE"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "xPos": 24,
+        "yPos": 0,
+        "width": 24,
+        "height": 16,
+        "widget": {
+          "title": "TODO: p50 and p95 confidence",
+          "text": {
+            "content": "Replace this tile with an xyChart using histogram_quantile() over the confidence histogram (one dataSet per percentile).",
+            "format": "MARKDOWN"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+# Run the API and a Collector locally (no GCP needed):
+#   python app/train.py && mv model.joblib app/
+#   docker compose up --build
+#   python scripts/traffic.py --url http://localhost:8200 --phase normal --n 50
+# Then read the "otel-collector" logs: every metric point and span you emit is printed.
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.111.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./otel/otel-collector-local.yaml:/etc/otelcol/config.yaml:ro
+
+  iris-api:
+    build: .
+    ports:
+      - "8200:8200"
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      MODEL_VERSION: v1
+    depends_on:
+      - otel-collector

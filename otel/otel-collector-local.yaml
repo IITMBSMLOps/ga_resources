@@ -1,0 +1,25 @@
+# Local Collector (docker compose): receive OTLP from the app and print everything it
+# gets to the terminal. Use it to see your metrics and spans before deploying to GKE.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  batch: {}
+
+exporters:
+  debug:
+    verbosity: detailed   # prints every metric data point and span
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug]
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug]
