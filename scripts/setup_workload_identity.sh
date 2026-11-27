@@ -9,7 +9,7 @@ NAMESPACE="${NAMESPACE:-default}"
 KSA="iris-api-ksa"          # Kubernetes service account (k8s/serviceaccount.yaml)
 GSA="otel-collector"        # Google service account created below
 
-gcloud services enable monitoring.googleapis.com cloudtrace.googleapis.com logging.googleapis.com \
+gcloud services enable monitoring.googleapis.com cloudtrace.googleapis.com \
   --project "$PROJECT_ID"
 
 gcloud iam service-accounts create "$GSA" --project "$PROJECT_ID" \

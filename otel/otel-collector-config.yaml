@@ -1,5 +1,5 @@
-# Collector running as a SIDECAR next to the IRIS API in every GKE Pod (Task 3).
-# Pipeline = receivers -> processors -> exporters. This file is valid as it is (it only
+# Collector running as a SIDECAR next to the IRIS API in every GKE Pod (Task 2).
+# Pipeline = receivers -> processors -> exporters. This file works as it is (it only
 # prints to the Collector's own log); complete the TODOs to send data to Google Cloud.
 receivers:
   otlp:
@@ -8,36 +8,24 @@ receivers:
         endpoint: localhost:4317   # the app container sends here (same Pod = same network)
 
 processors:
-  # Protects the Pod: refuses data when the Collector's memory nears its limit.
-  memory_limiter:
-    check_interval: 1s
-    limit_percentage: 65
-    spike_limit_percentage: 20
-  # Adds GCP/GKE resource labels (project, location, cluster) to everything.
+  # Groups data into batches before sending (fewer API calls).
+  batch: {}
+  # Adds the project, location and cluster to everything, so Google Cloud knows
+  # where the data came from. Ready, no changes needed.
   resourcedetection:
     detectors: [env, gcp]
     timeout: 10s
-    override: false
-  # Groups data into batches before export (fewer API calls).
-  batch:
-    send_batch_size: 200
-    timeout: 5s
-
-  # TODO (Task 3): add ONE processor that removes or redacts an attribute you consider
-  # sensitive before it leaves the Pod, e.g. the "attributes" processor with
-  #   actions: [{key: <attribute>, action: delete}]   (or action: hash)
-  # and add it to the pipeline(s) below.
 
 exporters:
   debug:
     verbosity: basic
 
-  # TODO (Task 3): metrics -> Cloud Monitoring through Managed Service for Prometheus.
+  # TODO (Task 2): metrics -> Cloud Monitoring (Managed Service for Prometheus).
   # googlemanagedprometheus: {}
-  #
-  # TODO (Task 3): traces -> Cloud Trace.
+
+  # TODO (Task 2): traces -> Cloud Trace.
   # googlecloud: {}
-  #
+
   # Both exporters use the Pod's Google identity (Workload Identity, see
   # scripts/setup_workload_identity.sh); no key file is needed.
 
@@ -45,9 +33,9 @@ service:
   pipelines:
     metrics:
       receivers: [otlp]
-      processors: [memory_limiter, resourcedetection, batch]
+      processors: [resourcedetection, batch]
       exporters: [debug]          # TODO: add googlemanagedprometheus
     traces:
       receivers: [otlp]
-      processors: [memory_limiter, resourcedetection, batch]
+      processors: [resourcedetection, batch]
       exporters: [debug]          # TODO: add googlecloud

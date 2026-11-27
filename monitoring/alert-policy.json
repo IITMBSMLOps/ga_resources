@@ -1,11 +1,11 @@
 {
-  "displayName": "IRIS median confidence below 0.7",
+  "displayName": "IRIS average petal length above 5 cm",
   "combiner": "OR",
   "conditions": [
     {
-      "displayName": "Median confidence < 0.7 for 5 minutes",
+      "displayName": "Average petal length > 5 cm for 5 minutes",
       "conditionPrometheusQueryLanguage": {
-        "query": "TODO: a PromQL expression that is true when the median (p50) confidence is below 0.7",
+        "query": "TODO: the average-petal-length query from Task 3, followed by > 5",
         "duration": "300s",
         "evaluationInterval": "60s"
       }

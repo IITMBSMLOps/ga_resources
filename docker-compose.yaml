@@ -16,6 +16,5 @@ services:
       - "8200:8200"
     environment:
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
-      MODEL_VERSION: v1
     depends_on:
       - otel-collector

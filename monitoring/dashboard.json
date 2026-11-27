@@ -1,20 +1,20 @@
 {
-  "displayName": "IRIS Model Health",
+  "displayName": "IRIS API Telemetry",
   "mosaicLayout": {
     "columns": 48,
     "tiles": [
       {
         "xPos": 0,
         "yPos": 0,
-        "width": 24,
+        "width": 16,
         "height": 16,
         "widget": {
-          "title": "Predictions per second, by class",
+          "title": "Predictions per minute, by species",
           "xyChart": {
             "dataSets": [
               {
                 "timeSeriesQuery": {
-                  "prometheusQuery": "sum by (predicted_class) (rate(iris_predictions_total[5m]))"
+                  "prometheusQuery": "sum by (species) (rate(iris_predictions_total[1m])) * 60"
                 },
                 "plotType": "LINE"
               }
@@ -23,14 +23,27 @@
         }
       },
       {
-        "xPos": 24,
+        "xPos": 16,
         "yPos": 0,
-        "width": 24,
+        "width": 16,
         "height": 16,
         "widget": {
-          "title": "TODO: p50 and p95 confidence",
+          "title": "TODO: Rejected requests per minute",
           "text": {
-            "content": "Replace this tile with an xyChart using histogram_quantile() over the confidence histogram (one dataSet per percentile).",
+            "content": "Replace this tile with an xyChart like the first one, using the rejected-requests query from Task 3.",
+            "format": "MARKDOWN"
+          }
+        }
+      },
+      {
+        "xPos": 32,
+        "yPos": 0,
+        "width": 16,
+        "height": 16,
+        "widget": {
+          "title": "TODO: Average petal length sent (cm)",
+          "text": {
+            "content": "Replace this tile with an xyChart like the first one, using the average-petal-length query from Task 3.",
             "format": "MARKDOWN"
           }
         }

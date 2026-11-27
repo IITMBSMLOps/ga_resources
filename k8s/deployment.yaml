@@ -26,10 +26,6 @@ spec:
           env:
             - name: OTEL_EXPORTER_OTLP_ENDPOINT
               value: http://localhost:4317
-            - name: GOOGLE_CLOUD_PROJECT
-              value: PROJECT_ID                 # TODO: your project (used for log-trace links)
-            - name: MODEL_VERSION
-              value: v1
           readinessProbe:
             httpGet: {path: /, port: 8200}
             initialDelaySeconds: 5
